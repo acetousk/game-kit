@@ -75,7 +75,7 @@ Claude Pro is on an adult's account. If its training setting is on, Anthropic ma
 - It works from now on. Chats from before you turned it off can already be in training.
 - **The kit turns off feedback uploads.** The `/feedback`, `/bug`, and `/share` commands would send a copy of the chat and the game code to Anthropic, kept for 5 years. The kit's settings turn them off, and turn off the "How is Claude doing?" survey. Claude cannot change these settings.
 
-**Passwords:** each account password is kept in a free password manager (Bitwarden). It is never in a note or in the chat with Claude.
+**Passwords (Bitwarden):** each account password, API key, and recovery code is kept in **Bitwarden**, a free encrypted password manager. One master passphrase (written on paper and kept safe, because nobody can reset it) unlocks the vault. The Bitwarden browser extension auto-fills logins for GitHub, GD-Sync, and itch.io so your kid never reuses passwords or pastes them into AI chat.
 
 ## Who does what
 
@@ -133,4 +133,5 @@ Each page has a "Play" section with the link for the web, phone, and PC.
 | **GitHub** | The website where the game is kept and where friends get it |
 | **Ship** | Send a new version out to friends |
 | **Skill** | A fixed set of steps Claude follows for one kind of job, like "fix a bug" |
+| **Bitwarden** | Free encrypted password vault that stores every game login, API key, and recovery code behind one master passphrase |
 | **Issue** | A bug report or idea from a friend, on GitHub |

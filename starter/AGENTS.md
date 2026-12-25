@@ -31,9 +31,9 @@ Do this when there is no `DESIGN.md`, before any skill. Skip it only if the pare
 5. Offer card G1 (design + scope) with the `new-game` skill.
 
 ## Accounts
-The kid makes each account with their own email and keeps each password in their own Bitwarden.
+The kid makes each account with their own email and keeps every password, recovery code, API key, and Android keystore backup in their own **Bitwarden** vault (free, encrypted, unlocked by one master passphrase that nobody can reset; browser extension auto-fills logins in Chrome/Firefox/Edge).
 Claude is the one exception: Claude Code signs in with the parent's account (18+).
-Never ask for, show, or store a password, key, or code.
+Never ask for, show, or store a password, key, or code. If the kid asks how Bitwarden works, explain those 4 points in plain words.
 
 | Account | Owner | Needed from |
 |---|---|---|

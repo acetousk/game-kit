@@ -99,6 +99,14 @@ The examples use the nickname `kidname`. Use your kid's own nickname instead.
 - [ ] Kid: make your own email address with your nickname, not your real name.
 - [ ] Kid: make a free **Bitwarden** account with that email. Install the desktop app, the browser extension, and the phone app.
       Use a long master passphrase (4–5 random words). Write it on paper and give it to the parent in an envelope. **Nobody can reset it.**
+
+### How Bitwarden works (5 rules)
+1. **One password to remember:** your master passphrase unlocks your vault. Use Bitwarden's **Generate password** button so GitHub, GD-Sync, and itch.io each get a different strong password.
+2. **Browser extension autofills logins:** unlock the Bitwarden icon in Chrome, Firefox, or Edge, then click a saved site to fill username and password.
+3. **Stores more than passwords:** save your GD-Sync API keys (as custom fields or notes), your itch.io API key, 2FA recovery codes, and your Android `release.keystore` file (as an attachment or in the parent's USB backup).
+4. **Syncs everywhere:** changes you save on your computer appear automatically in the web vault (`vault.bitwarden.com`), browser extension, and phone app.
+5. **Never paste into AI chat:** your AI helper never needs your passwords or keys. When setting up releases, `tools/setup_release.py` pipes keys directly from Godot (`keys.cfg`) or Bitwarden CLI (`bw`) to GitHub Secrets without printing them.
+
 - [ ] Kid: with your email, make these accounts. Use Bitwarden's **Generate password** for each, and save each in Bitwarden:
   - [ ] **GitHub**: the nickname as the username (no `_`). Turn on **Keep my email address private** (Settings > Emails).
   - [ ] **GD-Sync**: you need it in card G5. Make a project there, and save its 2 keys in Bitwarden.
