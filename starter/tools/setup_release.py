@@ -391,14 +391,8 @@ def ensure_pages_and_tag_rule(owner: str, repo: str) -> None:
     else:
         print("OK: GitHub Pages enabled (GitHub Actions)")
 
-    env_payload = json.dumps(
-        {
-            "deployment_branch_policy": {
-                "protected_branches": False,
-                "custom_branch_policies": True,
-            }
-        }
-    )
+    # 2. Allow github-pages deployments from PR branches, main/master, and v* tags
+    env_payload = json.dumps({"deployment_branch_policy": None})
     res_env = run(
         [
             "gh",
@@ -413,37 +407,8 @@ def ensure_pages_and_tag_rule(owner: str, repo: str) -> None:
     )
     if res_env.returncode != 0:
         print(f"WARN: could not update github-pages environment: {res_env.stderr.strip()}")
-        return
-
-    pol_res = run(["gh", "api", f"repos/{owner}/{repo}/environments/github-pages/deployment-branch-policies"])
-    has_v_tag = False
-    if pol_res.returncode == 0:
-        try:
-            pols = json.loads(pol_res.stdout).get("branch_policies", [])
-            has_v_tag = any(p.get("name") == "v*" and p.get("type") == "tag" for p in pols)
-        except Exception:
-            pass
-    if has_v_tag:
-        print("OK: github-pages v* tag rule already exists")
-        return
-
-    add_res = run(
-        [
-            "gh",
-            "api",
-            "-X",
-            "POST",
-            f"repos/{owner}/{repo}/environments/github-pages/deployment-branch-policies",
-            "-f",
-            "name=v*",
-            "-f",
-            "type=tag",
-        ]
-    )
-    if add_res.returncode == 0:
-        print("OK: added v* tag rule to github-pages environment")
     else:
-        print(f"WARN: could not add v* tag rule: {add_res.stderr.strip()}")
+        print("OK: github-pages allows deploys from PRs, main/master, and v* tags")
 
 
 def read_bw_item(item_name: str) -> dict:
@@ -494,15 +459,15 @@ def cmd_check(_args: argparse.Namespace) -> int:
                 pass
         line(pages_ok, "GitHub Pages", "GitHub Actions" if pages_ok else "not set to GitHub Actions (run --init-repo)")
 
-        pol_res = run(["gh", "api", f"repos/{owner}/{repo}/environments/github-pages/deployment-branch-policies"])
-        vtag_ok = False
-        if pol_res.returncode == 0:
+        env_res = run(["gh", "api", f"repos/{owner}/{repo}/environments/github-pages"])
+        deploy_ok = False
+        if env_res.returncode == 0:
             try:
-                pols = json.loads(pol_res.stdout).get("branch_policies", [])
-                vtag_ok = any(p.get("name") == "v*" and p.get("type") == "tag" for p in pols)
+                env_data = json.loads(env_res.stdout)
+                deploy_ok = env_data.get("deployment_branch_policy") is None
             except Exception:
                 pass
-        line(vtag_ok, "Pages v* tag rule", "configured" if vtag_ok else "missing (run --init-repo)")
+        line(deploy_ok, "Pages deploy policy", "allows PRs, branches, and tags" if deploy_ok else "restricted (run --init-repo to allow PR + branch + tag deploys)")
 
         sec = list_gh_secrets(owner, repo)
         if sec is None:

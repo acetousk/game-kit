@@ -62,7 +62,7 @@ After `go`:
 A command was denied? Do not try another form of it. Say once: "That pop-up needs a click on **Allow**. Say go when you're ready." Do not retry until the kid answers. Never ask the kid to do the git steps by hand, or a parent to change a setting. Never ask for Allow on a command that is not in this list.
 
 ## 4. After the push: the 4 platforms
-One push of a `v*` tag builds all 4 platforms on GitHub (`.github/workflows/release.yml`), in about 10 minutes:
+Keys are set up **once** in GitHub Secrets. `.github/workflows/release.yml` runs a build check on PRs, and automatically builds and deploys all 4 platforms (+ optional itch.io) in about 10 minutes on **every push or merge to `main`/`master`** (updates `latest` + Web Pages) or **`v*.*.*` tag push** (creates a versioned release + Web Pages):
 
 | Platform | Where the kid gets it | File on the Releases page | How to play |
 |---|---|---|---|

@@ -2,6 +2,12 @@
 
 ## 1. Ship a new version
 
+Keys are set up **once** in GitHub Secrets. After that:
+
+- **Open a PR:** GitHub builds all 4 platforms as a check (nothing goes live yet).
+- **Push or merge to `main`/`master`:** automatically builds and deploys Web (GitHub Pages), Windows/Linux/Android (`latest` on GitHub Releases), and optional itch.io in about 10 minutes.
+- **Say "ship it" (versioned release `v0.1.0`, `v1.0.0`, …):**
+
 1. In Claude Code, say **"ship it"**.
 2. Claude checks the game. Then it asks you 3 questions: what is new, how one change works, and who gets it and where. Wrong? You get a hint, not the answer.
 3. Claude asks: "only fixes, or something new?" Your answer picks the version number.
