@@ -57,13 +57,14 @@ Some steps need the kid's hands in Godot. Say exactly where to click. Then stop 
 - G5: AssetLib → search "GD-Sync" → Download → Install → Project → Project Settings → Plugins → GD-Sync → On.
 - 2-instance test: Debug → Customize Run Instances → Enable Multiple Instances → 2 → F5.
 - After your edits, Godot may ask "Reload from disk?". Tell the kid once: click **Reload**.
-- G7, before the first ship: the one-time GitHub + Android setup check. Assume the kid uses **Bitwarden** for every login, keystore, and API key, and a **normal desktop browser** for GitHub, GD-Sync, and itch.io. Check what is already done first (`git remote -v`, `.github/workflows/release.yml`, `export_presets.cfg`), then give only the missing clicks one at a time and wait for `done`:
-  1. **GitHub repo (if `git remote -v` is empty):** on github.com, create an empty **public** repo with the game's name, and connect `origin`.
-  2. **Locked starter names (if still placeholders):** a human edits `GAME: my-game` in `.github/workflows/release.yml` to the repo name, and edits `package/unique_name="com.nicknamegames.mygame"` (to `com.<user>.<game>`) and `package/name="My Game"` in `export_presets.cfg`. Never change `package/unique_name` after the first Android release.
-  3. **GitHub Pages (for Web):** the game's GitHub page → **Settings → Pages** → **Source**: **GitHub Actions**.
-  4. **Pages tag rule:** **Settings → Environments → github-pages → Deployment branches and tags** → **Add deployment branch or tag rule** → type **Tag**, pattern `v*`. (No `github-pages` environment yet? Step 3 makes it. Reload the page.)
-  5. **Android signing (for phone APK via Obtainium):** **Settings → Secrets and variables → Actions** → **New repository secret**, 3 times: `ANDROID_KEYSTORE_B64`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Values come from the release keystore saved in Bitwarden (and the parent's USB backup; see `docs/1-setup.md`, part C, "Android signing"). Never ask for or see the values. If skipped for now, Web, Windows, and Linux still build and release; Android is skipped until these 3 secrets are added.
-  The GD-Sync secrets (`GDSYNC_PUBLIC_KEY`, `GDSYNC_PRIVATE_KEY`) come from Bitwarden in the `online` skill (skip for solo-only games). Each GitHub setting is a one-time job per game repo.
+- G7, before the first ship: automatic GitHub + Android + itch.io setup via `tools/setup_release.py`. Assume the kid uses **Bitwarden** for logins/keys and a **normal desktop browser** for sign-ins. Run `python3 tools/setup_release.py --check` first, then fix only what is `[MISSING]` (kid clicks **Allow** on pop-ups):
+  1. **Not signed in to `gh`:** run `gh auth login --web` so the kid signs in once in their browser.
+  2. **Repo, placeholders, Pages, or `v*` tag rule missing:** run `python3 tools/setup_release.py --init-repo --repo <slug> --title "<Game Title>"`. This configures `release.yml`, `export_presets.cfg`, `project.godot`, creates the public GitHub repo, enables GitHub Pages (**GitHub Actions**), and adds the `v*` tag rule.
+  3. **Android signing secrets missing:** ask "Set up Android phone builds now, or ship Web + PC first?"
+     - Now → run `python3 tools/setup_release.py --setup-android --generate` (or `--bw-item <item>` / `--keystore <path>`). Remind the kid/parent to save the backup keystore from `~/.local/share/game-kit-keys/<repo>/` into Bitwarden + USB and then delete that backup folder.
+     - Later → continue (Web, Windows, and Linux still release cleanly without Android secrets).
+  4. **Online games (`addons/GD-Sync/` exists):** use the `online` skill (`python3 tools/setup_release.py --setup-gdsync --from-keys-cfg`) so cloud builds get the GD-Sync keys.
+  5. **itch.io (optional):** use `ship` section 5 (`python3 tools/setup_release.py --setup-itch --target <user>/<slug>`) to auto-publish every release to itch.io.
 
 ## 5. After v0.1.0
 Ask what the kid wants next. Use `feature`, `bug`, or `game-plan` section 5 (tune).

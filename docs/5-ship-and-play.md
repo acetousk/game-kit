@@ -48,21 +48,20 @@ Rooms work inside Godot from card G5 on. For the web, phone, and PC builds, the 
 1. Log in to the GD-Sync website **in a normal browser** (Chrome, Firefox, or Edge). The robot check can fail in other windows.
 2. Make your game there, and make its API keys.
 3. Save both keys in Bitwarden.
-4. Put the keys in Godot: **Project → Tools → GD-Sync**.
-5. Put the keys in GitHub: your game → **Settings → Secrets and variables → Actions**. Add `GDSYNC_PUBLIC_KEY` and `GDSYNC_PRIVATE_KEY`.
-6. Say **"ship it"**.
+4. Put the keys in Godot: **Project → Tools → GD-Sync** → Save.
+5. Click **Allow** when Claude runs `tools/setup_release.py` to sync `GDSYNC_PUBLIC_KEY` and `GDSYNC_PRIVATE_KEY` to GitHub Secrets automatically (never printed in chat).
+6. Say **"ship it"**. Only builds made after step 5 have the keys.
 7. Test a room: the web version on one device, and the PC or phone version on another.
 
 **Never paste a key in the chat with Claude.** Claude never needs to see it. If you paste one by mistake, delete it on the GD-Sync website and make a new one.
 
-## 4. Optional: put your game on itch.io
+## 4. Optional: automatic itch.io publishing
 
-GitHub builds your game automatically, but it does not upload to itch.io. To share your game on itch.io too:
+GitHub Actions can also push every release to itch.io automatically (Web, Windows, Linux, and Android):
 
-1. Wait for a green release on GitHub (`v0.1.0` or newer).
-2. Open https://itch.io/game/new in Chrome, Firefox, or Edge.
-3. Upload the Windows `.zip`, Linux `.tar.gz`, and Android `.apk` from your GitHub **Releases** page.
-4. For browser play on itch.io, set **Kind of project** to **HTML**, download the `web` artifact `.zip` from your GitHub **Actions** run, upload it, and tick **This file will be played in the browser**. Leave **SharedArrayBuffer support** off.
-5. Click **Save & view page**, test it, then change Visibility from **Draft** to **Public**.
+1. Open https://itch.io/game/new in Chrome, Firefox, or Edge, make a draft game page (Kind: **HTML**, **SharedArrayBuffer support** off), and note your `<username>/<game-slug>`.
+2. Open https://itch.io/user/settings/api-keys → **Generate new API key**, and save it in Bitwarden.
+3. Tell Claude **"put it on itch.io"**. Claude runs `tools/setup_release.py --setup-itch` so your key goes straight into GitHub Secrets (`BUTLER_API_KEY`) without appearing in chat.
+4. Say **"ship it"**. On the first upload only, tick **This file will be played in the browser** on itch.io and switch Visibility from **Draft** to **Public**. Every future `ship` updates itch.io automatically.
 
 Next: [6-friends-and-feedback.md](6-friends-and-feedback.md).

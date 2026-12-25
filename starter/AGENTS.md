@@ -70,23 +70,18 @@ Make a missing file from the kid's answers. Then keep it up to date.
 - A change in how the game plays: also run the robot playtest (`feature` skill 4b) and look at its screenshots.
 
 ## Install to release (how builds work)
-Know this pipeline so you never tell a non-technical user to install tools they do not need:
+Know this pipeline so a non-technical user can go from an empty folder to a full release automatically. You never ask for, read, or print secrets; `tools/setup_release.py` pipes them straight to GitHub Secrets via `gh` CLI (assuming Bitwarden stores every login, keystore, and API key).
 
-| Part | Where it runs | What it needs | Current implementation |
+| Part | Where it runs | What sets it up automatically | Current implementation |
 |---|---|---|---|
-| **Play while building** | Kid's PC (Godot F5) | Godot 4.7.2 + git | No export needed. No Android SDK, Java, or local export templates needed. |
-| **Release builds** | GitHub Actions (`.github/workflows/release.yml`) | Push a tag `v*.*.*` via `ship` | Runs `barichello/godot-ci:4.7.2`. Exports `Web`, `Windows Desktop`, `Linux`, and `Android` from `export_presets.cfg`. |
-| **Web** | GitHub Pages (`https://<user>.github.io/<repo>/`) | Repo Pages source = **GitHub Actions** + `github-pages` tag rule `v*` | Deployed automatically by `release.yml` on every `v*.*.*` tag. |
-| **Windows & Linux** | GitHub Releases | Public repo + `GAME:` set in `release.yml` | Uploads `<GAME>-<V>-windows.zip` and `<GAME>-<V>-linux-x86_64.tar.gz`. |
-| **Android** | GitHub Releases → **Obtainium** on phone | 3 GitHub Secrets (`ANDROID_KEYSTORE_B64`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`) + unique `package/unique_name` in `export_presets.cfg` | Built and signed in CI (`release.yml`). Without those 3 secrets, Android fails softly (`continue-on-error`) and Web/Windows/Linux still release. |
-| **GD-Sync (online)** | GD-Sync cloud relay (4 players/room free) | GD-Sync enabled in `[editor_plugins]` + 2 GitHub Secrets (`GDSYNC_PUBLIC_KEY`, `GDSYNC_PRIVATE_KEY`) | `release.yml` passes both secrets as env vars; GD-Sync's `GDSyncExportPlugin` embeds keys at export time. Must `ship` after adding secrets. |
-| **itch.io (optional)** | Manual upload on `itch.io/game/new` | Free itch.io account + normal desktop browser | **Not** automated by `release.yml`. Upload files from the GitHub Release (or the `web` artifact zip with SharedArrayBuffer OFF). See `ship` section 5. |
+| **Play while building** | Kid's PC (Godot F5) | Godot 4.7.2 + git + `gh` CLI + Python 3 | No export needed. No Android SDK or local export templates needed. |
+| **Repo, names & Pages** | GitHub (`origin` + GitHub Pages) | `python3 tools/setup_release.py --init-repo --repo <slug> --title "<Title>"` | Updates `release.yml`, `export_presets.cfg`, `project.godot`, creates public GitHub repo, enables Pages (**GitHub Actions**) + `v*` tag rule. |
+| **Release builds** | GitHub Actions (`.github/workflows/release.yml`) | Push a tag `v*.*.*` via `ship` | Runs `barichello/godot-ci:4.7.2`. Exports `Web` (GitHub Pages), `Windows Desktop` (`.zip`), `Linux` (`.tar.gz`), and `Android` (`.apk`). |
+| **Android signing** | GitHub Actions → Obtainium on phone | `python3 tools/setup_release.py --setup-android --generate` (or `--bw-item` / `--keystore`) | Sets `ANDROID_KEYSTORE_B64`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` via `gh secret set` (backup saved outside repo for Bitwarden + USB). Without them, Android fails softly (`continue-on-error`) and Web/Windows/Linux still ship. |
+| **GD-Sync (online)** | GD-Sync cloud relay (4 players/room free) | Kid pastes keys in Godot → `python3 tools/setup_release.py --setup-gdsync --from-keys-cfg` | Pipes `addons/GD-Sync/keys.cfg` directly into `GDSYNC_PUBLIC_KEY` and `GDSYNC_PRIVATE_KEY` GitHub Secrets without printing them. `GDSyncExportPlugin` embeds keys at export time (needs GD-Sync in `[editor_plugins]`). |
+| **itch.io (optional)** | GitHub Actions (`butler`) → `<user>.itch.io/<slug>` | `python3 tools/setup_release.py --setup-itch --target <user>/<slug>` (with `--bw-item` or `--key-file`) | Sets `ITCH_TARGET` in `release.yml` and `BUTLER_API_KEY` secret. Every `ship` auto-pushes `html5`, `windows`, `linux`, and `android` to itch.io (skipped cleanly if unset). |
 
-One-time human edits before the first `ship` (because `.github/` and `export_presets.cfg` are locked against agent edits):
-1. Create a public GitHub repo and connect `origin` (`git remote -v`).
-2. Set `GAME: <repo-name>` in `.github/workflows/release.yml` (replace `my-game`).
-3. Set `package/unique_name="com.<user>.<game>"` and `package/name="<Game Name>"` in `export_presets.cfg` (never change `package/unique_name` after the first Android release).
-4. Turn on GitHub Pages (GitHub Actions + `v*` tag rule) and add the Android and GD-Sync secrets when ready (`new-game` section 4, `online`, `ship`).
+Never edit `.github/**`, `export_presets.cfg`, or `tools/setup_release.py` directly; always run `tools/setup_release.py` (the kid clicks **Allow** on the pop-up). Never change `package/unique_name` after the first Android release.
 
 ## Do not
 - Edit `.github/`, `.claude/settings*.json`, the kit skills in `.claude/skills/`, `export_presets.cfg`, or secrets. The kid's own skills go in `.claude/skills/my-*/`, with the `create-skill` skill.

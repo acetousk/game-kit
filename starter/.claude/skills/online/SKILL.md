@@ -30,7 +30,7 @@ Say, in game words:
 | 2 | Make a game in the dashboard with the game's name. Open **API Keys** → Create. | Kid | gd-sync.com |
 | 3 | Save both keys in Bitwarden, in the "GD-Sync" item. | Kid | Bitwarden |
 | 4 | In Godot: **Project → Tools → GD-Sync**. Paste both keys. Save. This writes `addons/GD-Sync/keys.cfg`, which git ignores. | Kid | Godot |
-| 5 | On GitHub: the repo → **Settings → Secrets and variables → Actions → New repository secret**. Name `GDSYNC_PUBLIC_KEY`, paste the public key. Again for `GDSYNC_PRIVATE_KEY`. Names exactly like this. | Kid (or parent) | github.com |
+| 5 | Sync both keys automatically to GitHub Secrets (`GDSYNC_PUBLIC_KEY`, `GDSYNC_PRIVATE_KEY`): run `python3 tools/setup_release.py --setup-gdsync --from-keys-cfg` (kid clicks **Allow**; keys are piped straight to `gh` and never printed). Fallback if `gh` is missing: add both secrets by hand in GitHub **Settings → Secrets and variables → Actions**. | Claude + kid | Claude Code |
 | 6 | Ship a new version with `ship`. Only builds made after step 5 have the keys. | Claude + kid | Claude Code |
 | 7 | Room test (section 4) | Kid + a friend | Web + phone or PC |
 
