@@ -9,15 +9,19 @@ Use the gate in `game-plan` section 3: teach → plan → quiz (hints, never the
 You never see, ask for, or store a key. The kid pastes keys only into the GD-Sync window in Godot and into GitHub.
 
 ## 0. Ready?
+- Solo-only game (no multiplayer in `DESIGN.md`)? Stop — GD-Sync is not needed.
 - Card G5 works in Godot first: 2 windows (Debug → Customize Run Instances → 2), one hosts, one joins. Not yet? Do G5 with `new-game` or `feature`.
-- `doctor` checks 10–11. Check 11 ✅ (`keys.cfg` exists) means step 2 is done on this computer.
+- Run `doctor` checks 10–11:
+  - `addons/GD-Sync/` exists.
+  - `project.godot` has `GDSync` under `[autoload]` **and** `"res://addons/GD-Sync/plugin.cfg"` under `[editor_plugins]`. Without `[editor_plugins]`, GitHub Actions exports get **no** keys even when GitHub Secrets are set!
+  - Check 11 (`addons/GD-Sync/keys.cfg`) is only for local exports on this computer. Cloud builds get keys from GitHub Secrets (`GDSYNC_PUBLIC_KEY`, `GDSYNC_PRIVATE_KEY`) via `GDSyncExportPlugin` during `.github/workflows/release.yml`.
 
 ## 1. Teach
 Say, in game words:
-- In Godot, both windows are on one computer, so they find each other with no key ("local mode").
-- Friends on other computers meet on the GD-Sync server. The server lets in only games with your **keys**: a public key (like a username) and a private key (like a password).
+- In Godot, both windows are on one computer, so they find each other with no key ("local mode": `OS.has_feature("editor")` → `GDSync.start_local_multiplayer()`).
+- Friends on other computers meet on the GD-Sync server (`GDSync.start_multiplayer()`). The server lets in only games with your **keys**: a public key (like a username) and a private key (like a password).
 - A room code is 4 digits. The host gets it and tells friends. Max 4 players. Private: no one finds it without the code.
-- Your builds on GitHub get the keys from GitHub **secrets**. A secret is a locked box: the build can use it, nobody can read it.
+- Your builds on GitHub get the keys from GitHub **secrets** (`GDSYNC_PUBLIC_KEY` and `GDSYNC_PRIVATE_KEY`). A secret is a locked box: the build puts the keys inside the exported game, and nobody can read the box.
 
 ## 2. Plan (show it, then quiz)
 | # | Step | Who | Where |
@@ -49,7 +53,7 @@ Give one step, wait for `done`, then the next. Say exactly where to click.
 
 | What the kid sees | Likely cause | Fix |
 |---|---|---|
-| "Connecting…" forever, or a key error | The secrets are missing, misnamed, or added after this build | Check the 2 names in GitHub. Ship again. |
+| "Connecting…" forever, or a key error | The secrets are missing, misnamed, added after this build, or GD-Sync is missing from `[editor_plugins]` | Check `project.godot` has `"res://addons/GD-Sync/plugin.cfg"` under `[editor_plugins]` and both GitHub Secrets are named `GDSYNC_PUBLIC_KEY` and `GDSYNC_PRIVATE_KEY`. Ship again. |
 | Works in Godot, fails in a download | The build is older than the secrets | Ship again |
 | "No room" | A wrong code, or the host left | Host again, read the code out slowly |
 | Works on PC, not on the web | A web-only problem | `bug` skill with the browser console line (F12 → Console) |

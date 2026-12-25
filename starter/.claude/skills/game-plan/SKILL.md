@@ -23,7 +23,7 @@ Sort it, then go on:
 | A new theme or a whole-game change ("make it a food fight", "no guns", "make it in space") | `feature` skill, section 1b (a big change) |
 | A new feature or change | `feature` skill |
 | Art, sound, a background, or a level | `create-2d`, `create-3d`, `create-audio`, `create-background`, `create-environment` |
-| Ship, release, publish | `ship` skill |
+| Ship, release, publish, Android APK, itch.io | `ship` skill |
 | Online rooms, "play with friends", GD-Sync keys | `online` skill |
 | "Make a skill", "every time I say …" | `create-skill` skill |
 | Anything else | Go on |

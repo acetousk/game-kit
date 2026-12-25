@@ -31,6 +31,8 @@ Mac and iPhone are not supported. Mac and iPhone players use the web version.
 
 Windows can warn about an unknown app. Click **More info → Run anyway**.
 
+If Android signing secrets (`ANDROID_KEYSTORE_B64`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`) are not in GitHub yet, **Web, Windows, and Linux still ship**. Add the 3 secrets from Bitwarden later and say **"ship it"** to add the Android APK.
+
 ## 3. Online rooms
 
 Up to 4 players. One player hosts, and the others join with a code.
@@ -52,5 +54,15 @@ Rooms work inside Godot from card G5 on. For the web, phone, and PC builds, the 
 7. Test a room: the web version on one device, and the PC or phone version on another.
 
 **Never paste a key in the chat with Claude.** Claude never needs to see it. If you paste one by mistake, delete it on the GD-Sync website and make a new one.
+
+## 4. Optional: put your game on itch.io
+
+GitHub builds your game automatically, but it does not upload to itch.io. To share your game on itch.io too:
+
+1. Wait for a green release on GitHub (`v0.1.0` or newer).
+2. Open https://itch.io/game/new in Chrome, Firefox, or Edge.
+3. Upload the Windows `.zip`, Linux `.tar.gz`, and Android `.apk` from your GitHub **Releases** page.
+4. For browser play on itch.io, set **Kind of project** to **HTML**, download the `web` artifact `.zip` from your GitHub **Actions** run, upload it, and tick **This file will be played in the browser**. Leave **SharedArrayBuffer support** off.
+5. Click **Save & view page**, test it, then change Visibility from **Draft** to **Public**.
 
 Next: [6-friends-and-feedback.md](6-friends-and-feedback.md).

@@ -22,7 +22,7 @@ Ask **one question at a time**. Wait for each answer.
 3. How do you move?
 4. What is the main action?
 5. How do you win? How do you lose?
-6. Online: 2–4 players. What does the host run (enemies, score, timer)?
+6. Solo only, or online (2–4 players)? If online: what does the host run (enemies, score, timer)? If solo only, skip card G5 (no GD-Sync needed).
 7. A palette: show 3 choices of 5 hex colours with names. The kid picks one.
 
 Write `DESIGN.md`. Count the steps for G2–G7. Over 65 steps? List the parts that cost the most. The kid cuts. Put the cuts in "Not in v1.0".
@@ -57,11 +57,13 @@ Some steps need the kid's hands in Godot. Say exactly where to click. Then stop 
 - G5: AssetLib → search "GD-Sync" → Download → Install → Project → Project Settings → Plugins → GD-Sync → On.
 - 2-instance test: Debug → Customize Run Instances → Enable Multiple Instances → 2 → F5.
 - After your edits, Godot may ask "Reload from disk?". Tell the kid once: click **Reload**.
-- G7, before the first ship: the GitHub settings check. Without it the first release fails: no web page, and no Android build. Ask: "Has a parent done the 3 GitHub settings for this game?" Not sure → give the parent these clicks, one at a time, and wait for `done` after each:
-  1. The game's GitHub page → **Settings → Pages** → **Source**: **GitHub Actions**.
-  2. **Settings → Environments → github-pages → Deployment branches and tags** → **Add deployment branch or tag rule** → type **Tag**, pattern `v*`. (No `github-pages` environment yet? Step 1 makes it. Reload the page.)
-  3. **Settings → Secrets and variables → Actions** → **New repository secret**, 3 times: `ANDROID_KEYSTORE_B64`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. The values come from the parent's keystore (the kit guide `docs/1-setup.md` (github.com/acetousk/game-kit), part C, "Android signing"). Never ask for or see the values.
-  The GD-Sync secrets come later, in the `online` skill. Each setting is a one-time job for each game repo.
+- G7, before the first ship: the one-time GitHub + Android setup check. Assume the kid uses **Bitwarden** for every login, keystore, and API key, and a **normal desktop browser** for GitHub, GD-Sync, and itch.io. Check what is already done first (`git remote -v`, `.github/workflows/release.yml`, `export_presets.cfg`), then give only the missing clicks one at a time and wait for `done`:
+  1. **GitHub repo (if `git remote -v` is empty):** on github.com, create an empty **public** repo with the game's name, and connect `origin`.
+  2. **Locked starter names (if still placeholders):** a human edits `GAME: my-game` in `.github/workflows/release.yml` to the repo name, and edits `package/unique_name="com.nicknamegames.mygame"` (to `com.<user>.<game>`) and `package/name="My Game"` in `export_presets.cfg`. Never change `package/unique_name` after the first Android release.
+  3. **GitHub Pages (for Web):** the game's GitHub page → **Settings → Pages** → **Source**: **GitHub Actions**.
+  4. **Pages tag rule:** **Settings → Environments → github-pages → Deployment branches and tags** → **Add deployment branch or tag rule** → type **Tag**, pattern `v*`. (No `github-pages` environment yet? Step 3 makes it. Reload the page.)
+  5. **Android signing (for phone APK via Obtainium):** **Settings → Secrets and variables → Actions** → **New repository secret**, 3 times: `ANDROID_KEYSTORE_B64`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Values come from the release keystore saved in Bitwarden (and the parent's USB backup; see `docs/1-setup.md`, part C, "Android signing"). Never ask for or see the values. If skipped for now, Web, Windows, and Linux still build and release; Android is skipped until these 3 secrets are added.
+  The GD-Sync secrets (`GDSYNC_PUBLIC_KEY`, `GDSYNC_PRIVATE_KEY`) come from Bitwarden in the `online` skill (skip for solo-only games). Each GitHub setting is a one-time job per game repo.
 
 ## 5. After v0.1.0
 Ask what the kid wants next. Use `feature`, `bug`, or `game-plan` section 5 (tune).

@@ -62,12 +62,31 @@ Make a missing file from the kid's answers. Then keep it up to date.
 - Godot 4.7.2, GDScript, Compatibility renderer. Never Godot 3 syntax.
 - 3D: keep lights and shadows few, for web and phones.
 - Must work on Windows, Linux, Android, and Web: Input Map actions (keyboard + gamepad + touch), saves in `user://`, no sound before the first click or tap, no threads.
-- Multiplayer: GD-Sync only, code in `scripts/net.gd`. The host owns the game state. Do not guess GD-Sync APIs; ask the kid to paste the docs page.
-- GD-Sync setup: the kid installs it from the AssetLib and turns it on. Build and test in local mode first (`GDSync.start_local_multiplayer()`, no key). Local mode cannot run in a browser, so exported builds use online mode: `OS.has_feature("editor")` → local. The keys are in `addons/GD-Sync/keys.cfg` (git-ignored); never read or commit it.
+- Multiplayer: GD-Sync only, code in `scripts/net.gd`. The host owns the game state. Do not guess GD-Sync APIs; ask the kid to paste the docs page. Skip GD-Sync if the game is solo-only.
+- GD-Sync setup: the kid installs it from the AssetLib and turns it on (**Project → Project Settings → Plugins → GD-Sync → On**). Turning it on adds both `[autoload]` (`GDSync`) and `[editor_plugins]` (`res://addons/GD-Sync/plugin.cfg`) in `project.godot` — both are required so CI exports bake in keys. Build and test in local mode first (`GDSync.start_local_multiplayer()`, no key). Local mode cannot run in a browser, so exported builds use online mode: `OS.has_feature("editor")` → local, else `GDSync.start_multiplayer()`. Keys live locally in `addons/GD-Sync/keys.cfg` (git-ignored; never read or commit it) and in GitHub Secrets (`GDSYNC_PUBLIC_KEY`, `GDSYNC_PRIVATE_KEY`) for cloud builds.
 - Art and sound, in this order: you make it (2D: SVG, or a script in `tools/` that writes PNG; 3D: primitive meshes with palette materials; sound: a script in `tools/` that writes WAV) → a CC0 stock asset that the kid downloads → the kid's own work. Use only the `DESIGN.md` palette.
 - Checks after GDScript edits: `godot --headless --import`, then `godot --headless --quit` (or `--quit-after <frames>`). Run them with no `timeout`, `cd` or `&&` around them, so they need no approval.
 - Read the whole output of the run, not only errors. The game's own lines count too: a game over, a lost life, or a stuck player in the first seconds is a bug. Fix it before the `▶ Play:` line. If the fix needs a change that is not in the approved plan, show a new plan and get a yes first.
 - A change in how the game plays: also run the robot playtest (`feature` skill 4b) and look at its screenshots.
+
+## Install to release (how builds work)
+Know this pipeline so you never tell a non-technical user to install tools they do not need:
+
+| Part | Where it runs | What it needs | Current implementation |
+|---|---|---|---|
+| **Play while building** | Kid's PC (Godot F5) | Godot 4.7.2 + git | No export needed. No Android SDK, Java, or local export templates needed. |
+| **Release builds** | GitHub Actions (`.github/workflows/release.yml`) | Push a tag `v*.*.*` via `ship` | Runs `barichello/godot-ci:4.7.2`. Exports `Web`, `Windows Desktop`, `Linux`, and `Android` from `export_presets.cfg`. |
+| **Web** | GitHub Pages (`https://<user>.github.io/<repo>/`) | Repo Pages source = **GitHub Actions** + `github-pages` tag rule `v*` | Deployed automatically by `release.yml` on every `v*.*.*` tag. |
+| **Windows & Linux** | GitHub Releases | Public repo + `GAME:` set in `release.yml` | Uploads `<GAME>-<V>-windows.zip` and `<GAME>-<V>-linux-x86_64.tar.gz`. |
+| **Android** | GitHub Releases → **Obtainium** on phone | 3 GitHub Secrets (`ANDROID_KEYSTORE_B64`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`) + unique `package/unique_name` in `export_presets.cfg` | Built and signed in CI (`release.yml`). Without those 3 secrets, Android fails softly (`continue-on-error`) and Web/Windows/Linux still release. |
+| **GD-Sync (online)** | GD-Sync cloud relay (4 players/room free) | GD-Sync enabled in `[editor_plugins]` + 2 GitHub Secrets (`GDSYNC_PUBLIC_KEY`, `GDSYNC_PRIVATE_KEY`) | `release.yml` passes both secrets as env vars; GD-Sync's `GDSyncExportPlugin` embeds keys at export time. Must `ship` after adding secrets. |
+| **itch.io (optional)** | Manual upload on `itch.io/game/new` | Free itch.io account + normal desktop browser | **Not** automated by `release.yml`. Upload files from the GitHub Release (or the `web` artifact zip with SharedArrayBuffer OFF). See `ship` section 5. |
+
+One-time human edits before the first `ship` (because `.github/` and `export_presets.cfg` are locked against agent edits):
+1. Create a public GitHub repo and connect `origin` (`git remote -v`).
+2. Set `GAME: <repo-name>` in `.github/workflows/release.yml` (replace `my-game`).
+3. Set `package/unique_name="com.<user>.<game>"` and `package/name="<Game Name>"` in `export_presets.cfg` (never change `package/unique_name` after the first Android release).
+4. Turn on GitHub Pages (GitHub Actions + `v*` tag rule) and add the Android and GD-Sync secrets when ready (`new-game` section 4, `online`, `ship`).
 
 ## Do not
 - Edit `.github/`, `.claude/settings*.json`, the kit skills in `.claude/skills/`, `export_presets.cfg`, or secrets. The kid's own skills go in `.claude/skills/my-*/`, with the `create-skill` skill.
