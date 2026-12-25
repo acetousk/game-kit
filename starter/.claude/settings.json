@@ -25,6 +25,9 @@
       "Bash(git worktree remove --force .godot/last)",
       "Bash(gh --version)",
       "Bash(gh auth status)",
+      "Bash(gh issue list:*)",
+      "Bash(gh pr status)",
+      "Bash(gh pr view:*)",
       "WebFetch(domain:api.github.com)"
     ],
     "ask": [
@@ -33,6 +36,9 @@
       "Bash(git reset:*)",
       "Bash(git checkout:*)",
       "Bash(gh auth login:*)",
+      "Bash(gh issue create:*)",
+      "Bash(gh pr create:*)",
+      "Bash(gh repo fork:*)",
       "Bash(python tools/setup_release.py --init-repo:*)",
       "Bash(python3 tools/setup_release.py --init-repo:*)",
       "Bash(py tools/setup_release.py --init-repo:*)",

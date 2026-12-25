@@ -19,7 +19,7 @@ Sort it, then go on:
 | Setup or build trouble | `doctor` skill |
 | A new game, or no `DESIGN.md` | `new-game` skill |
 | A bug | `bug` skill |
-| Friends' reports, "check issues", "issue #N" | `issues` skill |
+| Friends' reports, "check issues", "issue #N", "open an issue", "make a PR", "pull request" | `issues` skill |
 | A new theme or a whole-game change ("make it a food fight", "no guns", "make it in space") | `feature` skill, section 1b (a big change) |
 | A new feature or change | `feature` skill |
 | Art, sound, a background, or a level | `create-2d`, `create-3d`, `create-audio`, `create-background`, `create-environment` |
