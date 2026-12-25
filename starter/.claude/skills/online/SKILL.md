@@ -29,8 +29,8 @@ Say, in game words:
 | 1 | Log in at gd-sync.com in a **normal** browser (Chrome, Firefox, Edge). The robot check fails in test or embedded browsers. | Kid | gd-sync.com |
 | 2 | Make a game in the dashboard with the game's name. Open **API Keys** → Create. | Kid | gd-sync.com |
 | 3 | Save both keys in Bitwarden, in the "GD-Sync" item. | Kid | Bitwarden |
-| 4 | In Godot: **Project → Tools → GD-Sync**. Paste both keys. Save. This writes `addons/GD-Sync/keys.cfg`, which git ignores. | Kid | Godot |
-| 5 | Sync both keys automatically to GitHub Secrets (`GDSYNC_PUBLIC_KEY`, `GDSYNC_PRIVATE_KEY`): run `python3 tools/setup_release.py --setup-gdsync --from-keys-cfg` (kid clicks **Allow**; keys are piped straight to `gh` and never printed). Fallback if `gh` is missing: add both secrets by hand in GitHub **Settings → Secrets and variables → Actions**. | Claude + kid | Claude Code |
+| 4 | Paste both real keys once: either click **Allow** when Claude opens the native paste box (`python3 tools/setup_release.py --setup-gdsync --prompt-gui` — saves both `addons/GD-Sync/keys.cfg` and GitHub Secrets in one step), OR paste into Godot (**Project → Tools → GD-Sync** → Save) and let Claude run `python3 tools/setup_release.py --setup-gdsync --from-keys-cfg`. | Kid + Claude | Pop-up or Godot |
+| 5 | Confirm `setup_release.py` printed `OK: set GitHub secret GDSYNC_PUBLIC_KEY` and `GDSYNC_PRIVATE_KEY`. **Never invent or write fake keys.** Fallback if `gh` is missing: add both secrets by hand in GitHub **Settings → Secrets and variables → Actions**. | Claude + kid | Claude Code |
 | 6 | Ship a new version with `ship`. Only builds made after step 5 have the keys. | Claude + kid | Claude Code |
 | 7 | Room test (section 4) | Kid + a friend | Web + phone or PC |
 

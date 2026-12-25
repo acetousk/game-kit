@@ -63,8 +63,8 @@ Some steps need the kid's hands in Godot. Say exactly where to click. Then stop 
   3. **Android signing secrets missing:** ask "Set up Android phone builds now, or ship Web + PC first?"
      - Now → run `python3 tools/setup_release.py --setup-android --generate` (or `--bw-item <item>` / `--keystore <path>`). Remind the kid/parent to save the backup keystore from `~/.local/share/game-kit-keys/<repo>/` into Bitwarden + USB and then delete that backup folder.
      - Later → continue (Web, Windows, and Linux still release cleanly without Android secrets).
-  4. **Online games (`addons/GD-Sync/` exists):** use the `online` skill (`python3 tools/setup_release.py --setup-gdsync --from-keys-cfg`) so cloud builds get the GD-Sync keys.
-  5. **itch.io (optional):** use `ship` section 5 (`python3 tools/setup_release.py --setup-itch --target <user>/<slug>`) to auto-publish every release to itch.io.
+  4. **Online games (`addons/GD-Sync/` exists):** use the `online` skill (`python3 tools/setup_release.py --setup-gdsync --prompt-gui` or `--from-keys-cfg`) so cloud builds get the real GD-Sync keys. **Never invent or write fake keys.**
+  5. **itch.io (optional):** use `ship` section 5 (`python3 tools/setup_release.py --setup-itch --target <user>/<slug> --prompt-gui`) to verify the real key and auto-publish every release to itch.io.
 
 ## 5. After v0.1.0
 Ask what the kid wants next. Use `feature`, `bug`, or `game-plan` section 5 (tune).
