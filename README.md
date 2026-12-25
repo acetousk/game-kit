@@ -34,11 +34,11 @@ Set up the Game Kit in this empty folder and start a new game with me. I am new 
 1. Check my operating system.
 2. Install Godot 4.7.2 (standard, not .NET) from godotengine.org or its official GitHub releases. Use this exact version.
 3. Make a "godot" command that works in this terminal. Check it with "godot --version".
-4. Install git if it is missing.
+4. Install git, Python 3, and GitHub CLI ("gh") if any are missing.
 5. Download https://github.com/acetousk/game-kit. Copy everything in its starter/ folder, also the hidden files, into this folder. Then delete the download.
 6. Run "git init" here, then "godot --headless --import" once.
 7. Read AGENTS.md and follow its rules from now on. If you cannot load the skills in .claude/skills by name, read each SKILL.md file yourself when a rule says to use it.
-8. Do the "First run" in AGENTS.md. Then help me make my game.
+8. Do the "First run" in AGENTS.md. Then help me make my game. When I say "ship it", use tools/setup_release.py with "gh" to set up GitHub, Pages, Android signing, GD-Sync secrets, and optional itch.io automatically.
 ```
 
 How to use it, in 5 short sections: [docs/quick-start.md](docs/quick-start.md).

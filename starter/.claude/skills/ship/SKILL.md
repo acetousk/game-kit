@@ -1,11 +1,29 @@
 ---
 name: ship
-description: Use when the kid says "ship", "release", "publish", "put it online", "update my phone", or a card or fix ends with "ship it". Commits, tags, and pushes a release, then checks the builds and the web link.
+description: Use when the kid says "ship", "release", "publish", "put it online", "update my phone", "Android build", "itch.io", or a card or fix ends with "ship it". Checks repo/build readiness, commits, tags, and pushes a release, checks the 4 GitHub builds, and gives optional itch.io upload steps.
 ---
 
 # Ship: release a version
 
 You do every git step. The kid only says "go" and clicks **Allow** on each pop-up. Never ask the kid to type a command.
+
+## 0. Automatic preflight (run before tagging)
+Run `python3 tools/setup_release.py --check` (on Windows `py tools/setup_release.py --check`). Fix any `[MISSING]` line automatically — the kid only clicks **Allow** on pop-ups, never edits YAML or GitHub Settings by hand:
+
+1. **GitHub login missing:** run `gh auth login --web` (kid signs in with GitHub from Bitwarden in their normal browser).
+2. **No GitHub remote, placeholders (`GAME: my-game`, `com.nicknamegames.mygame`), or GitHub Pages / `v*` rule missing:** run:
+   `python3 tools/setup_release.py --init-repo --repo <repo-slug> --title "<Game Title>"`
+   This updates `release.yml`, `export_presets.cfg`, and `project.godot`, creates the public GitHub repo, enables GitHub Pages (**GitHub Actions**), and adds the `v*` tag rule.
+3. **Android signing secrets missing:** ask the kid: "Set up Android phone builds now, or ship Web + PC first?"
+   - **Now:** run `python3 tools/setup_release.py --setup-android --generate` (or `--bw-item <item>` if a keystore is already in Bitwarden, or `--keystore <path>`). It sets `ANDROID_KEYSTORE_B64`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD` without printing them and saves a backup outside the repo for Bitwarden + USB.
+   - **Later:** continue — Web, Windows, and Linux still release cleanly (`release.yml` skips Android softly until the 3 secrets exist).
+4. **GD-Sync secrets missing (online games only):** if `addons/GD-Sync/` exists:
+   - Check `[editor_plugins]` includes `"res://addons/GD-Sync/plugin.cfg"`.
+   - If `addons/GD-Sync/keys.cfg` exists locally, run `python3 tools/setup_release.py --setup-gdsync --from-keys-cfg` to push `GDSYNC_PUBLIC_KEY` and `GDSYNC_PRIVATE_KEY` straight to GitHub Secrets (never printed).
+   - If `keys.cfg` does not exist yet, say: "Online rooms work only in Godot until we run the `online` skill."
+5. **itch.io (optional):** if the kid wants automatic itch.io publishing on every `ship`, run section 5 before pushing the tag.
+
+Remember to stage `.github/workflows/release.yml`, `export_presets.cfg`, and `project.godot` in step 3 if `--init-repo` or `--setup-itch` updated them.
 
 ## 1. Ready?
 1. `git status`. Nothing changed and no new commits since the last tag? Say "Nothing new to ship." Stop.
@@ -64,4 +82,16 @@ Say:
 > Then play it: web — `<the Pages link>` (press Ctrl+Shift+R once). Phone — Obtainium, tap update. PC — `<the Releases page link>`: Windows zip or Linux file.
 > Tell me what you see.
 
-Check that all 4 built: the Releases page for the new version has 3 files (apk, windows zip, linux tar.gz), and the web page shows the new version. One is missing, a build is red, or the game did not change? Use `doctor`.
+Check that all 4 built: the Releases page for the new version has 3 files (apk, windows zip, linux tar.gz), and the web page shows the new version. If Android signing secrets are not added yet, the Release has 2 files (windows zip, linux tar.gz) and the Android job shows yellow/red while Web, Windows, and Linux succeed. One is missing, a build is red, or the game did not change? Use `doctor`.
+
+## 5. Optional: automatic itch.io publishing
+`.github/workflows/release.yml` includes an automatic `itch` job (`butler push`) that publishes Web (`html5`), Windows, Linux, and Android on every `ship` once configured. One-time setup:
+
+1. In a **normal desktop browser** (Cloudflare blocks test/embedded browsers), sign in to itch.io (saved in Bitwarden):
+   - Open `https://itch.io/game/new`, create a draft project (for example `<itch-user>/<game-slug>`), set Kind of project to **HTML** (with **SharedArrayBuffer support** OFF), and save.
+   - Open `https://itch.io/user/settings/api-keys` → **Generate new API key**, and save it in Bitwarden (never paste it in chat).
+2. Run:
+   `python3 tools/setup_release.py --setup-itch --target <itch-user>/<game-slug>`
+   (pass `--bw-item itch.io` if `bw` CLI is unlocked, or let the kid paste the key into the hidden terminal prompt).
+3. Commit `.github/workflows/release.yml` and run `ship`. GitHub Actions automatically pushes all 4 platforms to itch.io on this and every future release.
+4. First time only: on the itch.io edit page, tick **This file will be played in the browser** on the `html5` upload and switch Visibility from **Draft** to **Public**.
