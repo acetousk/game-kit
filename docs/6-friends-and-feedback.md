@@ -96,7 +96,7 @@ Say **"make a PR"** to Claude:
 1. Claude explains branches and PRs and asks 1 quick question.
 2. Claude puts your change on a new branch (or forks the repo first if it belongs to someone else, like `acetousk/game-kit`), runs the game checks, and checks the diff for secrets.
 3. Say **go** and click **Allow** on the `git push` and `gh pr create` pop-ups.
-4. Share the PR link with your friend, parent, or repo owner. Nothing goes live until they review it and click **Merge**.
+4. Share the PR link with your friend, parent, or repo owner. GitHub runs a build check on the PR; merging into `main`/`master` automatically builds and deploys Web, PC, Android, and optional itch.io using your GitHub Secrets.
 
 ## 7. Words
 

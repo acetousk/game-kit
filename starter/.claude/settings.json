@@ -74,9 +74,20 @@
       "Edit(export_presets.cfg)",
       "Edit(tools/setup_release.py)",
       "Read(**/*.keystore)",
+      "Edit(**/*.keystore)",
+      "Write(**/*.keystore)",
+      "Read(**/*.jks)",
+      "Edit(**/*.jks)",
+      "Write(**/*.jks)",
       "Read(**/*.b64)",
+      "Edit(**/*.b64)",
+      "Write(**/*.b64)",
       "Read(export_credentials.cfg)",
-      "Read(addons/GD-Sync/keys.cfg)"
+      "Edit(export_credentials.cfg)",
+      "Write(export_credentials.cfg)",
+      "Read(addons/GD-Sync/keys.cfg)",
+      "Edit(addons/GD-Sync/keys.cfg)",
+      "Write(addons/GD-Sync/keys.cfg)"
     ],
     "defaultMode": "plan"
   }

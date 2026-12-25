@@ -20,8 +20,8 @@ Run `python3 tools/setup_release.py --check` (on Windows `py tools/setup_release
 4. **GD-Sync secrets missing (online games only):** if `addons/GD-Sync/` exists:
    - Check `[editor_plugins]` includes `"res://addons/GD-Sync/plugin.cfg"`.
    - If `addons/GD-Sync/keys.cfg` exists locally, run `python3 tools/setup_release.py --setup-gdsync --from-keys-cfg` to push `GDSYNC_PUBLIC_KEY` and `GDSYNC_PRIVATE_KEY` straight to GitHub Secrets (never printed).
-   - If `keys.cfg` does not exist yet, say: "Online rooms work only in Godot until we run the `online` skill."
-5. **itch.io (optional):** if the kid wants automatic itch.io publishing on every `ship`, run section 5 before pushing the tag.
+   - If `keys.cfg` does not exist yet, ask the kid: "Paste your real GD-Sync keys now (opens a pop-up box), or ship solo/local first?" If now, run `python3 tools/setup_release.py --setup-gdsync --prompt-gui`. **Never invent or write fake keys.**
+5. **itch.io (optional):** if the kid wants automatic itch.io publishing on every `ship`, run section 5 before pushing the tag. Otherwise skip it — GitHub Pages and GitHub Releases already deploy Web, Windows, Linux, and Android.
 
 Remember to stage `.github/workflows/release.yml`, `export_presets.cfg`, and `project.godot` in step 3 if `--init-repo` or `--setup-itch` updated them.
 
@@ -62,7 +62,7 @@ After `go`:
 A command was denied? Do not try another form of it. Say once: "That pop-up needs a click on **Allow**. Say go when you're ready." Do not retry until the kid answers. Never ask the kid to do the git steps by hand, or a parent to change a setting. Never ask for Allow on a command that is not in this list.
 
 ## 4. After the push: the 4 platforms
-One push of a `v*` tag builds all 4 platforms on GitHub (`.github/workflows/release.yml`), in about 10 minutes:
+Keys are set up **once** in GitHub Secrets. `.github/workflows/release.yml` runs a build check on PRs, and automatically builds and deploys all 4 platforms (+ optional itch.io) in about 10 minutes on **every push or merge to `main`/`master`** (updates `latest` + Web Pages) or **`v*.*.*` tag push** (creates a versioned release + Web Pages):
 
 | Platform | Where the kid gets it | File on the Releases page | How to play |
 |---|---|---|---|
@@ -91,7 +91,7 @@ Check that all 4 built: the Releases page for the new version has 3 files (apk, 
    - Open `https://itch.io/game/new`, create a draft project (for example `<itch-user>/<game-slug>`), set Kind of project to **HTML** (with **SharedArrayBuffer support** OFF), and save.
    - Open `https://itch.io/user/settings/api-keys` → **Generate new API key**, and save it in Bitwarden (never paste it in chat).
 2. Run:
-   `python3 tools/setup_release.py --setup-itch --target <itch-user>/<game-slug>`
-   (pass `--bw-item itch.io` if `bw` CLI is unlocked, or let the kid paste the key into the hidden terminal prompt).
+   `python3 tools/setup_release.py --setup-itch --target <itch-user>/<game-slug> --prompt-gui`
+   This opens a native paste box on the kid's desktop (with a button to open `itch.io/user/settings/api-keys`), verifies the real key live with itch.io, updates `release.yml`, and saves `BUTLER_API_KEY` straight to GitHub Secrets without printing it. **Never pipe or invent a fake key.**
 3. Commit `.github/workflows/release.yml` and run `ship`. GitHub Actions automatically pushes all 4 platforms to itch.io on this and every future release.
 4. First time only: on the itch.io edit page, tick **This file will be played in the browser** on the `html5` upload and switch Visibility from **Draft** to **Public**.

@@ -1,13 +1,19 @@
 name: Release
 
 on:
+  pull_request:
+    types: [opened, synchronize, reopened]
   push:
+    branches: ["main", "master"]
     tags: ["v*.*.*"]
 
 env:
   GODOT_VERSION: "4.7.2"   # must match the editor exactly
   GAME: my-game
   ITCH_TARGET: ""          # optional: "<itch-user>/<game-slug>" (needs BUTLER_API_KEY secret)
+
+permissions:
+  contents: read
 
 defaults:
   run:
@@ -33,12 +39,18 @@ jobs:
         with:
           lfs: true
 
-      - name: Read version from tag
+      - name: Compute build version
         run: |
-          V="${GITHUB_REF_NAME#v}"
-          IFS=. read -r MAJ MIN PAT <<< "$V"
+          if [[ "${GITHUB_REF_TYPE}" == "tag" && "${GITHUB_REF_NAME}" == v*.*.* ]]; then
+            V="${GITHUB_REF_NAME#v}"
+            IFS=. read -r MAJ MIN PAT <<< "$V"
+            CODE=$((MAJ*10000 + MIN*100 + PAT))
+          else
+            V="0.0.${GITHUB_RUN_NUMBER}"
+            CODE="${GITHUB_RUN_NUMBER}"
+          fi
           echo "V=$V" >> "$GITHUB_ENV"
-          echo "CODE=$((MAJ*10000 + MIN*100 + PAT))" >> "$GITHUB_ENV"
+          echo "CODE=$CODE" >> "$GITHUB_ENV"
 
       - name: Stamp version into presets
         run: |
@@ -59,6 +71,10 @@ jobs:
       - name: Android signing
         if: matrix.id == 'android'
         run: |
+          if [ -z "${{ secrets.ANDROID_KEYSTORE_B64 }}" ]; then
+            echo "ANDROID_KEYSTORE_B64 secret is not set; skipping Android signing."
+            exit 1
+          fi
           echo "${{ secrets.ANDROID_KEYSTORE_B64 }}" | base64 -d > "$RUNNER_TEMP/release.keystore"
           {
             echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$RUNNER_TEMP/release.keystore"
@@ -94,23 +110,41 @@ jobs:
 
   release:
     needs: export
+    # Deploy on push to main/master (e.g., merged PR) or v*.*.* tag; PRs build-check only.
+    if: ${{ github.event_name == 'push' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - name: Pick release tag
+        id: meta
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=latest" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/download-artifact@v4
         with:
           pattern: release-*
           path: dist
           merge-multiple: true
+
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          target_commitish: ${{ github.sha }}
           files: dist/*
           generate_release_notes: true
 
   pages:
     needs: export
+    if: ${{ github.event_name == 'push' }}
     runs-on: ubuntu-latest
+    concurrency:
+      group: "pages"
+      cancel-in-progress: true
     permissions:
       pages: write
       id-token: write
@@ -130,6 +164,7 @@ jobs:
 
   itch:
     needs: export
+    if: ${{ github.event_name == 'push' }}
     runs-on: ubuntu-latest
     steps:
       - name: Check itch.io config
@@ -163,7 +198,11 @@ jobs:
         env:
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
         run: |
-          V="${GITHUB_REF_NAME#v}"
+          if [[ "${GITHUB_REF_TYPE}" == "tag" && "${GITHUB_REF_NAME}" == v*.*.* ]]; then
+            V="${GITHUB_REF_NAME#v}"
+          else
+            V="0.0.${GITHUB_RUN_NUMBER}"
+          fi
           [ -d artifacts/web ] && butler push artifacts/web "${ITCH_TARGET}:html5" --userversion "$V"
           for f in artifacts/release-windows/*.zip; do [ -f "$f" ] && butler push "$f" "${ITCH_TARGET}:windows" --userversion "$V"; done
           for f in artifacts/release-linux/*.tar.gz; do [ -f "$f" ] && butler push "$f" "${ITCH_TARGET}:linux" --userversion "$V"; done

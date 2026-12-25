@@ -70,4 +70,4 @@ Use this when the kid wants to share a code/art/doc change for review (on a bran
    2. `git commit -m "<short summary>"`.
    3. `git push -u origin <short-name>`.
    4. `gh pr create --title "<short title>" --body "## What changed\n- ...\n\n## Tested\n- ..."` (add `--repo <owner>/<repo>` if opening from a fork).
-6. **Hand back the PR link.** Tell the kid: "Share this link with the reviewer or repo owner. Nothing goes live until they click **Merge**." Never merge into `main`/`master` without review.
+6. **Hand back the PR link.** Tell the kid: "GitHub builds this PR to check for errors. Nothing goes live until the PR is merged into `main`/`master`—merging automatically builds and deploys all 4 platforms (+ optional itch.io) using the keys saved in GitHub Secrets." Never merge into `main`/`master` without review.
