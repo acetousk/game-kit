@@ -11,6 +11,8 @@ Say **"check my setup"** to Claude. Claude checks Godot, git, GitHub, and GD-Syn
 | F5 does nothing, or Godot shows a red error | Copy the **exact** red line from Output. Say `bug:` and paste it. |
 | The game crashes | Say `bug:` and paste the red line, or send a screenshot (**Win + Shift + S**). |
 | Claude says the folder is not trusted, or it cannot run anything | Close Claude Code. Open it again in your game folder. Click **Yes, I trust this folder**. |
+| Windows: Claude cannot find `godot` or Python, but they are installed | Quit Claude fully and open it again. It then sees the new apps. |
+| Windows: `Invalid wrapper executable name.` | A parent does step 4 of "Put Godot on the PATH" in [1-setup.md](1-setup.md) again, and deletes the old `godot.exe` copy. |
 | Claude asks you to type a command | Say: `use the skill, don't make me type commands`. |
 | A pop-up you do not understand | Click **No**. Ask: `what was that pop-up?` |
 | You do not understand Claude's answer | Type `?` or `why?`. Claude explains, and does nothing more until you get it. |

@@ -185,7 +185,7 @@ The [starter/](../starter) folder has all the repo files: the agent rules, the s
 | **Claude desktop app** | Claude chat + **Claude Code** (the "Code" part) | claude.com/download | Parent's Pro plan |
 | **Chrome or Edge** | Test the web build | Already on Windows (Edge) | Free |
 | **Bitwarden** (desktop app + browser extension + phone app) | Keeps all your passwords and 2FA recovery codes | bitwarden.com/download, or `winget install Bitwarden.Bitwarden` | Free |
-| **Python 3** | Lets Claude make PNG art and WAV sounds with scripts | `winget install Python.Python.3.12`, then `pip install pillow` | Free |
+| **Python 3** | Lets Claude make PNG art and WAV sounds with scripts | `winget install Python.Python.3.12`. Open a **new** terminal, then `py -m pip install pillow` | Free |
 
 #### For art and sound
 
@@ -225,13 +225,20 @@ Claude Code checks the game for errors with a `godot` command. Do these steps on
 3. Unzip both files into it:
    - `Godot_v4.7.2-stable_win64.exe` (the editor you open)
    - `Godot_v4.7.2-stable_win64_console.exe` (the one that prints errors)
-4. Copy the **console** file in the same folder. Name the copy `godot.exe`.
+4. Make the `godot` command. Open **PowerShell** and paste this. It makes 2 small files that start the console file: `godot.cmd` (for PowerShell and Command Prompt) and `godot` (for Git Bash, which Claude Code uses).
+   ```powershell
+   $d = 'C:\Tools\Godot'
+   [IO.File]::WriteAllText("$d\godot.cmd", "@echo off`r`n`"%~dp0Godot_v4.7.2-stable_win64_console.exe`" %*`r`n")
+   [IO.File]::WriteAllText("$d\godot", "#!/bin/sh`nexec `"`$(dirname `"`$0`")/Godot_v4.7.2-stable_win64_console.exe`" `"`$@`"`n")
+   ```
+   Do not rename or copy the console file to `godot.exe`. It then stops with `Invalid wrapper executable name.`
 5. Press **Start**, type **"environment variables"**, and open **Edit environment variables for your account**.
 6. Select **Path**, click **Edit > New**, and add `C:\Tools\Godot`. Click **OK**.
-7. Open a new **Git Bash** window. Type `godot --version`. You must see the version number.
+7. Open a new **Git Bash** window. Type `godot --version`. You must see `4.7.2.stable` and more letters. Do the same in a new **PowerShell** window.
+   Is Claude open? Quit it fully and open it again. Open apps and windows do not see the new Path.
 8. Right-click the editor `.exe` and choose **Pin to Start**.
 
-When Godot updates, replace both files and the `godot.exe` copy. Then tell the parent, because `release.yml` must use the same version.
+When Godot updates, replace both `.exe` files and do step 4 again with the new file name. Then tell the parent, because `release.yml` must use the same version.
 
 ### Set up the game folder
 
