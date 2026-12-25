@@ -26,19 +26,21 @@ In this test, a second AI (Claude Haiku) plays the kid. The game's own Claude do
 
 ## Try it yourself
 
-On your desktop computer, open an empty folder in **Claude Code** or **ChatGPT Codex**. Paste this prompt. The helper sets up everything and starts a new game with you, from scratch.
+On your desktop computer, open an empty folder (not in OneDrive) in **Claude Code** or **ChatGPT Codex**. Paste this prompt. It checks what is already installed, installs only what is missing, sets everything up, and starts a new game with you from scratch.
 
 ```text
-Set up the Game Kit in this empty folder and start a new game with me. I am new to this. Explain each step in one short sentence. Ask me before you install anything.
+Set up everything needed for the Game Kit in this folder and get a new game ready with me. I am new to this. Explain each step in one short sentence. Check what is already installed or set up first, skip anything that already works, and ask me before you install anything.
 
 1. Check my operating system.
-2. Install Godot 4.7.2 (standard, not .NET) from godotengine.org or its official GitHub releases. Use this exact version.
-3. Make a "godot" command that works in this terminal. Check it with "godot --version".
-4. Install git, Python 3, and GitHub CLI ("gh") if any are missing.
-5. Download https://github.com/acetousk/game-kit. Copy everything in its starter/ folder, also the hidden files, into this folder. Then delete the download.
-6. Run "git init" here, then "godot --headless --import" once.
-7. Read AGENTS.md and follow its rules from now on. If you cannot load the skills in .claude/skills by name, read each SKILL.md file yourself when a rule says to use it.
-8. Do the "First run" in AGENTS.md. Then help me make my game. When I say "ship it", use tools/setup_release.py with "gh" to set up GitHub, Pages, Android signing, GD-Sync secrets, and optional itch.io automatically.
+2. Check if "godot --version" reports 4.7.2. If not, install Godot 4.7.2 (standard, not .NET) from godotengine.org or its official GitHub releases and put "godot" on my PATH.
+3. Check git, Python 3 (3.10+ with Pillow), and GitHub CLI ("gh"). Install any that are missing.
+4. If git has no user.name or user.email yet, ask me for my nickname and GitHub private email and set them.
+5. Check "gh auth status". If I am not signed in, run "gh auth login --web" so I can sign in with GitHub (using my Bitwarden vault). Never ask me for a password or key in chat.
+6. If AGENTS.md is not in this folder yet, download https://github.com/acetousk/game-kit, copy everything inside starter/ (including hidden files like .claude, .github, and .gitignore) into this folder, and delete the download.
+7. Run "git init" if this is not a git repo yet, then run "godot --headless --import" and "godot --headless --quit-after 60" to check the project.
+8. Tell me to open this folder in Godot 4.7.2, turn on Editor -> Editor Settings -> Text Editor -> Behavior -> Auto Reload Scripts on External Change, and press F5 once to see "Setup works!".
+9. Read AGENTS.md and follow its rules from now on. If you cannot load the skills in .claude/skills by name, read each SKILL.md file yourself when a rule says to use it.
+10. Do the "First run" in AGENTS.md, then guide me through making my first playable game (G1 to G7). When it is time to ship, run "python3 tools/setup_release.py" (or "py" on Windows) to set up GitHub, Pages, Android signing, GD-Sync secrets, and optional itch.io automatically.
 ```
 
 How to use it, in 5 short sections: [docs/quick-start.md](docs/quick-start.md).
