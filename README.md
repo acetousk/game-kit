@@ -98,3 +98,9 @@ game-kit/
 5. Nothing ships until you can explain what is new.
 
 Claude cannot change these rules, ask for passwords or keys, make you type commands, add chat, or copy another game.
+
+## Report a bug or contribute to Game Kit
+
+Found a problem in the kit or want to improve a guide or skill?
+- **File an issue:** open [github.com/acetousk/game-kit/issues/new](https://github.com/acetousk/game-kit/issues/new) (or tell your AI helper **"open an issue on acetousk/game-kit"**).
+- **Send a Pull Request (PR):** fork this repo, make your change on a branch, test it, and open a PR to `master` (or tell your AI helper **"make a PR"** — see [docs/6-friends-and-feedback.md](docs/6-friends-and-feedback.md)). Never include personal info, passwords, or keys.
